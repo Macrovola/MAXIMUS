@@ -1,0 +1,57 @@
+{
+ "files": {
+  "data/feeds.json": {
+   "bytes": 737136,
+   "sha256": "643707998d601104ad93f560ad721c2f7a9bad6f8087a5e11c9d5cd4376a8579"
+  },
+  "data/imagery.json": {
+   "bytes": 1487,
+   "sha256": "e3cc266d0e3d3fa958657d8ff4d54daf7ab80944153b9a8b4ac2e0ef75d3b233"
+  },
+  "data/news.json": {
+   "bytes": 556780,
+   "sha256": "e38fa1237b6c6467eccac650185ffaa803bd584fd3552afac177c1f9339db026"
+  },
+  "data/streams.json": {
+   "bytes": 2885,
+   "sha256": "0d22889e08f4b7b6e6c86f1631e0b9b1d7f532f30eca62b5791e9384a341d089"
+  },
+  "data/wires.json": {
+   "bytes": 79973,
+   "sha256": "6d7bc2a5604051be6cc7f48efe222fc571441485bfb1eaf12230b5d74b1338a2"
+  },
+  "media/imagery/africa.jpg": {
+   "bytes": 349705,
+   "sha256": "6090677195d83a8d2b619dd79adcf958849f5d1d42b6f920b7f9153fc461e290"
+  },
+  "media/imagery/arctic.jpg": {
+   "bytes": 10057,
+   "sha256": "cf25fba043d5909ceb98f8d3e2de51a30efd46aca13be25b5842154fe900a342"
+  },
+  "media/imagery/eeurope.jpg": {
+   "bytes": 117541,
+   "sha256": "21b1ee7017b4023f7e76c61a3817cad7b5b66bcba67f26b7ce219f5070b80b42"
+  },
+  "media/imagery/global.jpg": {
+   "bytes": 305094,
+   "sha256": "d6544ebc9eb328de205aaad0e7bf1de5aba397781ccab9e6f4dc344b3333b94a"
+  },
+  "media/imagery/indopac.jpg": {
+   "bytes": 445207,
+   "sha256": "b11801e3f7d54ca7bfaa560fec6b5ee7309a1bf687f73c5829b362edd76296e5"
+  },
+  "media/imagery/mideast.jpg": {
+   "bytes": 249734,
+   "sha256": "864f57adea195a00ea1e55dc6ad87ffb72ad85dfe58fa2c4a2b2839bcbf3a63f"
+  },
+  "media/imagery/namerica.jpg": {
+   "bytes": 204882,
+   "sha256": "8f9b5bdfc932a93fcf68e2f87687c5f35ac7ba627a49679b2b5c7a9da2e14a10"
+  },
+  "media/imagery/samerica.jpg": {
+   "bytes": 390968,
+   "sha256": "ad2aaae1be3992d45d0e66e1cf4240f540224741a9ecf381e4acd136d8c43d36"
+  }
+ },
+ "generated": "2026-12-05T10:45:50+00:00"
+}
