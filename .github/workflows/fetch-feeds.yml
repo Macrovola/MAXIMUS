@@ -1,13 +1,31 @@
 name: Fetch GEOINT feeds
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 backend/build_outlet_catalog.py outlets_catalog.json
-      - uses: actions/upload-artifact@v4
-        with:
-          name: catalog
-          path: outlets_catalog.json
+      - run: python3 backend/build_outlet_catalog.py /tmp/outlets_catalog.json
+      - name: Summary
+        run: |
+          python3 - <<'PY'
+          import json
+          from collections import Counter
+          c=json.load(open('/tmp/outlets_catalog.json'))
+          print('with website',sum(1 for o in c['outlets'] if o['website']),'with qid',sum(1 for o in c['outlets'] if o['qid']))
+          print('regions',Counter(r for o in c['outlets'] for r in o['regions']))
+          yt=[o for o in c['outlets'] if o['youtube'] and o['category'] in ('General','Parliament','Business','Weather')]
+          print('yt fetchable',len(yt),Counter(r for o in yt for r in o['regions']))
+          for n in ('Al Jazeera English','Euronews','Bloomberg Television','RT','NHK World-Japan','Ukraine 24','CNN','Al Arabiya','TRT World','i24NEWS','Rossiya 24','CNA','ARY News','Sky News'):
+            for o in c['outlets']:
+              if o['name']==n: print('ROW',n,'|',o['country'],o['regions'],o['category'],o['youtube'][:1])
+          PY
+      - name: Commit to live-tracks
+        run: |
+          git fetch -q origin live-tracks && git checkout -q -B live-tracks FETCH_HEAD
+          cp /tmp/outlets_catalog.json backend/outlets_catalog.json
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backend/outlets_catalog.json && git commit -q -m "Add news outlet catalog (Wikipedia + Wikidata)" && git push -q origin HEAD:live-tracks
