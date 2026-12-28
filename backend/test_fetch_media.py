@@ -106,6 +106,50 @@ class Wires(unittest.TestCase):
         self.assertEqual(len(out["items"]), 3)
 
 
+YT = b"""<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015">
+<entry><yt:videoId>a</yt:videoId><title>Strikes reported in Gaza overnight</title><link rel="alternate" href="https://www.youtube.com/watch?v=a"/><published>2026-12-27T20:00:00+00:00</published></entry>
+<entry><title>Old story</title><link rel="alternate" href="https://www.youtube.com/watch?v=b"/><published>2026-12-01T20:00:00+00:00</published></entry></feed>"""
+
+
+class Channels(unittest.TestCase):
+    CAT = {"generated": "g1", "outlets": [
+        {"id": "aje", "name": "Al Jazeera English", "category": "General", "youtube": ["UC1"], "regions": ["mideast"], "country": "Qatar"},
+        {"id": "down", "name": "Down TV", "category": "General", "youtube": ["UC2"]},
+        {"id": "sport", "name": "Sport TV", "category": "Sport", "youtube": ["UC3"]},
+        {"id": "noyt", "name": "No YT", "category": "General", "youtube": []}]}
+
+    def test_fetch_filter_and_skip(self):
+        from datetime import datetime, timezone
+        now = datetime(2026, 12, 28, 1, 0, tzinfo=timezone.utc)
+
+        def fake(url):
+            if "UC1" in url:
+                return YT
+            raise TimeoutError()
+        prev = {"channels": [{"id": "down", "videos": [{"title": "kept", "url": "u", "t": 1}]}]}
+        out, new = fm.fetch_channels(self.CAT, prev, fetch=fake, now=now, workers=2)
+        self.assertTrue(new)
+        ids = {c["id"]: c for c in out["channels"]}
+        self.assertEqual(set(ids), {"aje", "down"})            # sport and no-YouTube skipped
+        self.assertEqual([v["title"] for v in ids["aje"]["videos"]], ["Strikes reported in Gaza overnight"])
+        self.assertTrue(ids["down"]["stale"])
+        self.assertEqual(ids["aje"]["live_url"], "https://www.youtube.com/channel/UC1/live")
+        again, new2 = fm.fetch_channels(self.CAT, out, fetch=lambda u: 1 / 0, now=now)
+        self.assertFalse(new2)                                  # refreshed under 50 min ago
+
+    def test_hotspot_channel_coverage(self):
+        import fetch_tracks as ft
+        from datetime import datetime, timezone
+        now = datetime(2026, 12, 27, 22, 0, tzinfo=timezone.utc)
+        t = int(now.timestamp() * 1000) - 3600000
+        news = {"events": [{"lat": 31.5, "lon": 34.45, "t": t, "mentions": 3, "domain": f"o{i}.com", "place": "Gaza, Israel (general), Israel",
+                            "cat": "Fighting", "title": "x", "url": "u"} for i in range(6)]}
+        chans = {"channels": [{"id": "aje", "name": "Al Jazeera English", "videos": [{"title": "Strikes reported in Gaza overnight", "url": "v", "t": t}]}]}
+        h = ft.build_hotspots(news, {}, {"military": [], "emergencies": []}, {}, {}, now=now, channels=chans)["hotspots"][0]
+        self.assertEqual(h["channel_coverage"]["channels"], 1)
+        self.assertIn("1 news channel posted video mentioning Gaza", h["assessment"])
+
+
 class Gdacs(unittest.TestCase):
     def test_parse(self):
         e = ff.parse_gdacs(GDACS)

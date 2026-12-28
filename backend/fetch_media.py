@@ -287,6 +287,70 @@ def fetch_imagery(cfg, previous, out_root, fetch=http_get, today=None):
             "regions": regions, "error": "; ".join(errors)[:300] or None}, True
 
 
+# ---------------- news-channel video feeds (catalog from Wikipedia + Wikidata) ----------------
+YT_FEED = "https://www.youtube.com/feeds/videos.xml?channel_id={cid}"
+CHANNEL_CATEGORIES = ("General", "Parliament", "Business", "Weather")
+CHANNEL_VIDEOS = 5
+CHANNEL_MAX_AGE_H = 72
+CHANNEL_REFRESH_MIN = 50
+
+
+def parse_yt_feed(raw: bytes):
+    root = ET.fromstring(raw)
+    out = []
+    for e in root.iter():
+        if _local(e.tag) != "entry":
+            continue
+        title, link, pub = "", "", None
+        for ch in e:
+            n = _local(ch.tag)
+            if n == "title":
+                title = (ch.text or "").strip()
+            elif n == "link" and ch.get("href"):
+                link = ch.get("href")
+            elif n == "published":
+                pub = _date_ms(ch.text)
+        if title and link:
+            out.append({"title": title[:200], "url": link, "t": pub})
+    out.sort(key=lambda x: -(x["t"] or 0))
+    return out
+
+
+def fetch_channels(catalog, previous, fetch=http_get, now=None, workers=8):
+    now = now or now_utc()
+    if previous and previous.get("generated"):
+        try:
+            age = (now - datetime.fromisoformat(previous["generated"])).total_seconds() / 60
+            if age < CHANNEL_REFRESH_MIN and previous.get("catalog_generated") == catalog.get("generated"):
+                return previous, False
+        except ValueError:
+            pass
+    from concurrent.futures import ThreadPoolExecutor
+    prev = {c["id"]: c for c in (previous or {}).get("channels", [])}
+    cutoff = int((now - timedelta(hours=CHANNEL_MAX_AGE_H)).timestamp() * 1000)
+    todo = [o for o in catalog.get("outlets", []) if o.get("youtube") and o.get("category") in CHANNEL_CATEGORIES]
+
+    def one(o):
+        rec = {"id": o["id"], "name": o["name"], "category": o["category"], "country": o.get("country", ""),
+               "regions": o.get("regions", []), "languages": o.get("languages", []), "website": o.get("website"),
+               "wiki": o.get("wiki"), "live_url": f"https://www.youtube.com/channel/{o['youtube'][0]}/live", "ok": False, "videos": []}
+        try:
+            vids = [v for v in parse_yt_feed(fetch(YT_FEED.format(cid=o["youtube"][0]))) if (v["t"] or 0) >= cutoff][:CHANNEL_VIDEOS]
+            rec.update(ok=True, videos=vids)
+        except Exception as exc:
+            rec["error"] = f"{type(exc).__name__}"
+            rec["videos"] = prev.get(o["id"], {}).get("videos", [])
+            rec["stale"] = bool(rec["videos"])
+        return rec
+
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        chans = list(ex.map(one, todo))
+    chans.sort(key=lambda c: -max([v["t"] or 0 for v in c["videos"]] or [0]))
+    return {"generated": now.isoformat(timespec="seconds"), "catalog_generated": catalog.get("generated"),
+            "source": catalog.get("source"), "channels": chans,
+            "ok": sum(1 for c in chans if c["ok"]), "total": len(chans)}, True
+
+
 # ---------------- run ----------------
 def main(out_root="."):
     cfg = load_json(os.path.join(HERE, "media_sources.json"))
@@ -309,6 +373,16 @@ def main(out_root="."):
         save_json(p("imagery.json"), data)
         status["imagery_new"] = new
     section("imagery", imagery)
+
+    def channels():
+        cat = load_json(os.path.join(HERE, "outlets_catalog.json"), {})
+        if not cat.get("outlets"):
+            raise RuntimeError("outlet catalog missing")
+        data, new = fetch_channels(cat, load_json(p("channels.json")))
+        save_json(p("channels.json"), data)
+        status["channels_new"] = new
+        status["channels_ok"] = f"{data.get('ok')}/{data.get('total')}"
+    section("channels", channels)
 
     for k, v in status.items():
         print(f"{k:<12} {v}")

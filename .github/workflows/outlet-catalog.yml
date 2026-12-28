@@ -1,0 +1,47 @@
+name: Refresh news outlet catalog
+
+# Weekly: rebuild backend/outlets_catalog.json from Wikipedia's
+# "List of news television channels", enriched with Wikidata (YouTube channel,
+# website, country). Commits the file only when it changed.
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test parser
+        run: python -m unittest backend/test_outlet_catalog.py
+      - name: Build catalog
+        run: python backend/build_outlet_catalog.py /tmp/outlets_catalog.json
+      - name: Commit if changed (ignoring the timestamp)
+        run: |
+          python - <<'PY'
+          import json, os, shutil
+          new = json.load(open("/tmp/outlets_catalog.json"))
+          path = "backend/outlets_catalog.json"
+          old = json.load(open(path)) if os.path.exists(path) else {}
+          strip = lambda d: {k: v for k, v in d.items() if k != "generated"}
+          if strip(new) != strip(old) and new.get("count", 0) >= 50:
+              shutil.copyfile("/tmp/outlets_catalog.json", path)
+              print("catalog changed")
+          else:
+              print("no change (or too few outlets to trust)")
+          PY
+          if ! git diff --quiet -- backend/outlets_catalog.json || [ -n "$(git status --porcelain backend/outlets_catalog.json)" ]; then
+            git config user.name  "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add backend/outlets_catalog.json
+            git commit -q -m "Refresh news outlet catalog from Wikipedia/Wikidata"
+            git push -q origin HEAD:${{ github.ref_name }}
+          fi

@@ -27,6 +27,7 @@ GUARDED = {
     "data/airspace.json": ("tfrs", 10),
     "data/hotspots.json": ("hotspots", 3),
     "data/streams.json": ("items", 5),
+    "data/channels.json": ("channels", 20),
 }
 COLLAPSE_RATIO = 0.15
 

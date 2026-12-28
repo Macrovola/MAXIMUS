@@ -323,7 +323,7 @@ def fetch_airspace(previous, fetch=http_get, max_detail=80):
 
 
 # ---------------- correlation ----------------
-def build_hotspots(news, feeds, flights, vessels, airspace, now=None):
+def build_hotspots(news, feeds, flights, vessels, airspace, now=None, channels=None):
     now = now or now_utc()
     now_ms = int(now.timestamp() * 1000)
     day = 24 * 3600 * 1000
@@ -346,6 +346,7 @@ def build_hotspots(news, feeds, flights, vessels, airspace, now=None):
     mil = (flights or {}).get("military", [])
     ves = [v for v in (vessels or {}).get("vessels", []) if v["cat"] in ("Military", "Law enforcement", "SAR / service")]
     tfrs = (airspace or {}).get("tfrs", [])
+    vids = [(c, v) for c in (channels or {}).get("channels", []) for v in c.get("videos", []) if v.get("t") and now_ms - v["t"] <= day]
     out = []
     for score, lat, lon, evs, outlets in cand[:HOTSPOT_MAX]:
         near = lambda items: [i for i in items if i.get("lat") is not None and km(lat, lon, i["lat"], i["lon"]) <= HOTSPOT_RADIUS_KM]  # noqa: E731
@@ -356,6 +357,12 @@ def build_hotspots(news, feeds, flights, vessels, airspace, now=None):
         sensors = [k for k, v in (("military aircraft", n_mil), ("hazard events", n_haz), ("government vessels", n_ves), ("airspace restrictions", n_tfr)) if v]
         confidence = "Moderate" if (len(outlets) >= 8 and sensors) else "Low"
         top = sorted(evs, key=lambda e: -(e.get("mentions") or 0))[:4]
+        token = place.split(",")[0].strip()
+        cov = []
+        if len(token) >= 4:
+            rx = re.compile(r"\b" + re.escape(token) + r"\b", re.I)
+            cov = sorted(((c, v) for c, v in vids if rx.search(v["title"])), key=lambda cv: -cv[1]["t"])
+        cov_channels = len({c["id"] for c, _ in cov})
         out.append({
             "id": f"hs-{round(lat, 1)}-{round(lon, 1)}", "place": place, "lat": round(lat, 4), "lon": round(lon, 4),
             "radius_km": HOTSPOT_RADIUS_KM, "score": round(score, 1), "reports": len(evs), "outlets": len(outlets),
@@ -365,10 +372,13 @@ def build_hotspots(news, feeds, flights, vessels, airspace, now=None):
                               "military_aircraft_count": len(n_mil), "hazards_count": len(n_haz),
                               "hazards": [{"title": h["title"], "src": h["src"]} for h in n_haz[:5]],
                               "government_vessels_count": len(n_ves), "airspace_restrictions_count": len(n_tfr)},
+            "channel_coverage": {"channels": cov_channels, "term": token,
+                                 "videos": [{"channel": c["name"], "country": c.get("country", ""), "title": v["title"], "url": v["url"], "t": v["t"]} for c, v in cov[:8]]},
             "confidence": confidence,
             "assessment": (f"Open-source reporting is concentrated near {place}: {len(evs)} geolocated reports from {len(outlets)} outlets "
                            f"in the past 24 h, {round(conflict * 100)}% coded as conflict. "
                            + (f"Co-located sensor data: {', '.join(sensors)} within {HOTSPOT_RADIUS_KM} km. " if sensors else "No co-located sensor data. ")
+                           + (f"{cov_channels} news channel{'s' if cov_channels != 1 else ''} posted video mentioning {token} in the past 24 h. " if cov_channels else "")
                            + "Automated co-location only; it does not show the items are related."),
         })
     alerts = []
@@ -408,7 +418,7 @@ def main(out_root="."):
     section("airspace", lambda: save_json(p("airspace.json"), fetch_airspace(load_json(p("airspace.json")))))
     section("hotspots", lambda: save_json(p("hotspots.json"), build_hotspots(
         load_json(p("news.json")), load_json(p("feeds.json")), load_json(p("flights.json")),
-        load_json(p("vessels.json")), load_json(p("airspace.json")))))
+        load_json(p("vessels.json")), load_json(p("airspace.json")), channels=load_json(p("channels.json")))))
     for k, v in status.items():
         print(f"{k:<10} {v}")
     f, v, a, h = (load_json(p(n), {}) for n in ("flights.json", "vessels.json", "airspace.json", "hotspots.json"))
