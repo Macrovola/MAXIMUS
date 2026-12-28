@@ -127,7 +127,7 @@ def wikidata_by_titles(titles):
     for i in range(0, len(titles), 20):
         chunk = titles[i:i + 20]
         q = urllib.parse.quote("|".join(chunk))
-        d = get_json(f"{WD_API}?action=wbgetentities&sites=enwiki&titles={q}&props=claims|sitelinks&sitefilter=enwiki&redirects=yes&format=json&maxlag=5")
+        d = get_json(f"{WD_API}?action=wbgetentities&sites=enwiki&titles={q}&props=claims|sitelinks&sitefilter=enwiki&redirects=yes&format=json")
         for qid, ent in d.get("entities", {}).items():
             if qid.startswith("-"):
                 continue
@@ -143,7 +143,7 @@ def wikidata_ids(ids):
     ids = list(dict.fromkeys(ids))
     for i in range(0, len(ids), 20):
         q = "|".join(ids[i:i + 20])
-        d = get_json(f"{WD_API}?action=wbgetentities&ids={q}&props=claims|labels&languages=en&format=json&maxlag=5")
+        d = get_json(f"{WD_API}?action=wbgetentities&ids={q}&props=claims|labels&languages=en&format=json")
         out.update(d.get("entities", {}))
         time.sleep(2)
     return out
