@@ -25,6 +25,8 @@ import re
 import sys
 import urllib.request
 import xml.etree.ElementTree as ET
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 
@@ -53,15 +55,19 @@ def iso(d=None):
 
 
 def http_get(url, accept="application/json, */*", gz=False):
-    h = {"User-Agent": USER_AGENT, "Accept": accept}
-    if gz:
-        h["Accept-Encoding"] = "gzip"
-    req = urllib.request.Request(url, headers=h)
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
-        b = r.read()
-        if r.headers.get("Content-Encoding", "").lower() == "gzip" or b[:2] == b"\x1f\x8b":
-            b = gzip.decompress(b)
-        return b
+    from fetch_feeds import _retry
+
+    def once():
+        h = {"User-Agent": USER_AGENT, "Accept": accept}
+        if gz:
+            h["Accept-Encoding"] = "gzip"
+        req = urllib.request.Request(url, headers=h)
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            b = r.read()
+            if r.headers.get("Content-Encoding", "").lower() == "gzip" or b[:2] == b"\x1f\x8b":
+                b = gzip.decompress(b)
+            return b
+    return _retry(once)
 
 
 def load_json(path, default=None):

@@ -1,0 +1,53 @@
+name: Feed watchdog
+
+# Hourly health check for the live feeds:
+# - re-enables "Fetch GEOINT feeds" if GitHub disabled it (inactivity or error)
+# - restarts the fetch when the published snapshot is older than 50 minutes
+# - opens a GitHub issue (which emails the repo owner) when data is over 2 hours
+#   old or the last 3 scheduled fetches failed, and closes it on recovery
+on:
+  schedule:
+    - cron: "40 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  issues: write
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: ${{ github.repository }}
+    steps:
+      - name: Check and recover
+        run: |
+          set -u
+          notes=""
+          state=$(gh api "repos/$R/actions/workflows/fetch-feeds.yml" --jq .state)
+          if [ "$state" != "active" ]; then
+            gh api -X PUT "repos/$R/actions/workflows/fetch-feeds.yml/enable"
+            notes="$notes\n- Fetch workflow was '$state'; re-enabled it."
+          fi
+          last=$(gh api "repos/$R/commits/feeds-data" --jq .commit.committer.date 2>/dev/null || echo "")
+          if [ -n "$last" ]; then age=$(( ( $(date -u +%s) - $(date -u -d "$last" +%s) ) / 60 )); else age=99999; fi
+          fails=$(gh api "repos/$R/actions/workflows/fetch-feeds.yml/runs?branch=main&event=schedule&status=completed&per_page=3" \
+                  --jq '[.workflow_runs[] | select(.conclusion!="success")] | length')
+          health=$(gh api -H "Accept: application/vnd.github.raw" "repos/$R/contents/data/health.json?ref=feeds-data" 2>/dev/null \
+                   | python3 -c "import json,sys;h=json.load(sys.stdin);print(h.get('status','?'),' '.join(h.get('guarded',[])))" 2>/dev/null || echo "unknown")
+          echo "snapshot age ${age} min; failed of last 3 scheduled runs: ${fails}; guard: ${health}"
+          if [ "$age" -gt 50 ]; then
+            gh workflow run fetch-feeds.yml --ref main -R "$R" && notes="$notes\n- Snapshot was ${age} min old; started a fresh fetch."
+          fi
+          gh label create feed-watchdog -R "$R" --color B60205 --description "Live feed health alerts" 2>/dev/null || true
+          open=$(gh issue list -R "$R" --label feed-watchdog --state open --json number --jq '.[0].number // empty')
+          if [ "$age" -gt 120 ] || [ "$fails" -ge 3 ]; then
+            body=$(printf "Live feeds are degraded.\n\n- Latest snapshot: %s (%s min old)\n- Failed of the last 3 scheduled fetches: %s\n- Data guard: %s%b\n\nRuns: https://github.com/%s/actions/workflows/fetch-feeds.yml" "$last" "$age" "$fails" "$health" "$notes" "$R")
+            if [ -z "$open" ]; then gh issue create -R "$R" --label feed-watchdog --title "Live feeds degraded" --body "$body"
+            else gh issue comment "$open" -R "$R" --body "$body"; fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" -R "$R" --comment "Recovered: snapshot ${age} min old, recent fetches succeeding."
+          fi
