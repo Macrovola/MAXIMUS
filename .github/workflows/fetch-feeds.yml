@@ -1,87 +1,9 @@
 name: Fetch GEOINT feeds
-
-# Every 15 minutes: live tracks (aircraft, AIS vessels, FAA TFRs) with correlated hotspots,
-# hazard feeds (USGS, NASA EONET, NWS, GDACS, NASA FIRMS) and live media
-# (GDELT geolocated news, RSS news wires, live-stream checks, daily NASA GIBS imagery).
-# Everything is published as one force-pushed commit on the `feeds-data` branch,
-# so hourly updates never grow the repository's history.
 on:
-  schedule:
-    - cron: "2,17,32,47 * * * *"
   workflow_dispatch:
-
-permissions:
-  contents: write
-
-concurrency:
-  group: fetch-feeds
-  cancel-in-progress: false
-
 jobs:
-  fetch:
+  probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Test parsers
-        run: python -m unittest discover -s backend -p "test_*.py"
-
-      - name: Restore last run (fallback for failed sources; keeps daily imagery)
-        run: |
-          mkdir -p out
-          if git fetch --depth 1 origin feeds-data 2>/dev/null; then
-            git archive FETCH_HEAD | tar -x -C out || true
-          fi
-          mkdir -p out/data
-          rm -rf prev && cp -r out prev
-
-      - name: Fetch hazard feeds
-        run: python backend/fetch_feeds.py out/data/feeds.json
-
-      - name: Fetch live media
-        run: python backend/fetch_media.py out
-
-      - name: Fetch live tracks and correlate hotspots
-        run: python backend/fetch_tracks.py out
-
-      - name: Guard data (restore any source that came back empty or collapsed)
-        run: python backend/guard.py prev out
-
-      - name: Build Google Earth feed (KML)
-        run: python backend/build_kml.py out
-
-      - name: Build manifest
-        run: python backend/build_manifest.py out
-
-      - name: Publish to feeds-data branch
-        run: |
-          cd out
-          git init -q -b feeds-data
-          git config user.name  "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data
-          if [ -d media ]; then git add media; fi
-          if [ -d kml ]; then git add kml; fi
-          git commit -q -m "Feeds snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:feeds-data
-
-      - name: Daily archive (first run of each UTC day)
-        run: |
-          day=$(date -u +%Y/%m/%d)
-          git fetch --depth 1 origin archive 2>/dev/null && have=1 || have=0
-          if [ "$have" = 1 ] && git cat-file -e FETCH_HEAD:"$day.json.gz" 2>/dev/null; then
-            echo "archive for $day already stored"; exit 0
-          fi
-          python backend/build_archive.py out/data "/tmp/arch/$day.json.gz"
-          rm -rf arch && mkdir arch && cd arch && git init -q
-          git config user.name  "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          url="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
-          if [ "$have" = 1 ]; then git fetch -q --depth 1 "$url" archive && git checkout -q -b archive FETCH_HEAD; else git checkout -q --orphan archive; fi
-          mkdir -p "$(dirname "$day")" && cp "/tmp/arch/$day.json.gz" "$day.json.gz"
-          git add "$day.json.gz" && git commit -q -m "Archive $day" && git push -q "$url" HEAD:archive
+      - run: python3 backend/probe3.py
