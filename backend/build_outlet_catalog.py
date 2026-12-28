@@ -170,8 +170,16 @@ def country_codes():
     return out
 
 
-def regions_for(lat, lon, continent):
+# Countries whose single Wikidata point misplaces them for this tracker's regions
+COUNTRY_REGION_EXTRA = {"Russia": ["eeurope", "arctic"], "Turkey": ["eeurope"], "Kazakhstan": ["eeurope"],
+                        "Egypt": ["mideast"], "Pakistan": ["mideast"], "Afghanistan": ["mideast"]}
+
+
+def regions_for(lat, lon, continent, country=""):
     regs = [r for r, b in REGION_BOXES.items() if lat is not None and b[0] <= lon <= b[2] and b[1] <= lat <= b[3]]
+    for r in COUNTRY_REGION_EXTRA.get(country, []):
+        if r not in regs:
+            regs.append(r)
     return regs or list(CONTINENT_REGIONS.get(continent, []))
 
 
@@ -232,7 +240,7 @@ def build():
         outlets.append({"id": f"{oid}-{r['category'].lower()}" if r["category"] != "General" else oid, "name": r["name"],
                         "wiki": f"https://en.wikipedia.org/wiki/{urllib.parse.quote(r['wiki'].replace(' ', '_'))}" if r["wiki"] else None,
                         "qid": qid, "category": r["category"], "continent": r["continent"], "country": country,
-                        "regions": regions_for(lat, lon, r["continent"]), "languages": r["languages"], "owner": r["owner"],
+                        "regions": regions_for(lat, lon, r["continent"], country), "languages": r["languages"], "owner": r["owner"],
                         "youtube": yt[:3], "website": web[0] if web else None})
     return {"generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "source": f"https://en.wikipedia.org/wiki/{PAGE} (revision {wt['parse'].get('revid')}) enriched with Wikidata",

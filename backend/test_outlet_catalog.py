@@ -68,6 +68,7 @@ class Parse(unittest.TestCase):
         self.assertEqual(bc.regions_for(49.0, 32.0, "Europe"), ["eeurope"])
         self.assertEqual(sorted(bc.regions_for(38.0, -97.0, "Americas")), ["namerica"])
         self.assertEqual(bc.regions_for(None, None, "Africa"), ["africa"])
+        self.assertEqual(bc.regions_for(66.0, 94.0, "Europe", "Russia"), ["arctic", "eeurope"])
 
 
 if __name__ == "__main__":
