@@ -58,10 +58,31 @@ SOURCES = {
 
 
 # ---------- helpers ----------
+def _retry(fn, attempts=3, waits=(2, 6)):
+    """Retry transient network failures (timeouts, 5xx, 408, 429); fail fast on other 4xx."""
+    import time as _t
+    import urllib.error as _ue
+    last = None
+    for i in range(attempts):
+        try:
+            return fn()
+        except _ue.HTTPError as exc:
+            last = exc
+            if exc.code < 500 and exc.code not in (408, 429):
+                raise
+        except Exception as exc:  # timeouts, connection resets, DNS
+            last = exc
+        if i < attempts - 1:
+            _t.sleep(waits[min(i, len(waits) - 1)])
+    raise last
+
+
 def http_get(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/geo+json, application/json, text/csv, */*"})
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
-        return r.read()
+    def once():
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/geo+json, application/json, text/csv, */*"})
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            return r.read()
+    return _retry(once)
 
 
 def iso_ms(s):
