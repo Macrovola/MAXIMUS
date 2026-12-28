@@ -34,15 +34,22 @@ CONTINENT_REGIONS = {"Africa": ["africa"], "Asia–Pacific": ["indopac"], "Asia-
                      "Americas": ["namerica", "samerica"], "Europe": []}
 
 
-def get_json(url, tries=3):
+def get_json(url, tries=6):
+    """GET JSON politely: honour Retry-After on 429/503 and back off on other transient errors."""
+    import urllib.error
     for i in range(tries):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
                 return json.loads(r.read())
+        except urllib.error.HTTPError as exc:
+            if i == tries - 1 or exc.code not in (429, 500, 502, 503, 504):
+                raise
+            ra = exc.headers.get("Retry-After") if exc.headers else None
+            time.sleep(min(120, int(ra)) if ra and ra.isdigit() else 15 * (i + 1))
         except Exception:
             if i == tries - 1:
                 raise
-            time.sleep(3 * (i + 1))
+            time.sleep(5 * (i + 1))
 
 
 def strip_wiki(s):
@@ -110,28 +117,28 @@ def claims_value(entity, prop):
 
 def wikidata_by_titles(titles):
     found = {}
-    for i in range(0, len(titles), 50):
-        chunk = titles[i:i + 50]
+    for i in range(0, len(titles), 20):
+        chunk = titles[i:i + 20]
         q = urllib.parse.quote("|".join(chunk))
-        d = get_json(f"{WD_API}?action=wbgetentities&sites=enwiki&titles={q}&props=claims|sitelinks&sitefilter=enwiki&redirects=yes&format=json")
+        d = get_json(f"{WD_API}?action=wbgetentities&sites=enwiki&titles={q}&props=claims|sitelinks&sitefilter=enwiki&redirects=yes&format=json&maxlag=5")
         for qid, ent in d.get("entities", {}).items():
             if qid.startswith("-"):
                 continue
             t = ent.get("sitelinks", {}).get("enwiki", {}).get("title")
             if t:
                 found[t] = (qid, ent)
-        time.sleep(0.5)
+        time.sleep(2)
     return found
 
 
 def wikidata_ids(ids):
     out = {}
     ids = list(dict.fromkeys(ids))
-    for i in range(0, len(ids), 50):
-        q = "|".join(ids[i:i + 50])
-        d = get_json(f"{WD_API}?action=wbgetentities&ids={q}&props=claims|labels&languages=en&format=json")
+    for i in range(0, len(ids), 20):
+        q = "|".join(ids[i:i + 20])
+        d = get_json(f"{WD_API}?action=wbgetentities&ids={q}&props=claims|labels&languages=en&format=json&maxlag=5")
         out.update(d.get("entities", {}))
-        time.sleep(0.5)
+        time.sleep(2)
     return out
 
 
