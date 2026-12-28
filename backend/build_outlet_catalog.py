@@ -40,7 +40,14 @@ def get_json(url, tries=6):
     for i in range(tries):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
-                return json.loads(r.read())
+                data = json.loads(r.read())
+            err = data.get("error") if isinstance(data, dict) else None
+            if err and err.get("code") in ("maxlag", "ratelimited") and i < tries - 1:
+                time.sleep(10 * (i + 1))   # Wikidata asks clients to back off with HTTP 200 + error body
+                continue
+            if err:
+                raise RuntimeError(f"API error: {err.get('code')}: {err.get('info', '')[:120]}")
+            return data
         except urllib.error.HTTPError as exc:
             if i == tries - 1 or exc.code not in (429, 500, 502, 503, 504):
                 raise
@@ -142,6 +149,27 @@ def wikidata_ids(ids):
     return out
 
 
+SPARQL = "https://query.wikidata.org/sparql?format=json&query="
+CODE_QUERY = """SELECT ?code ?name ?coord WHERE {
+  ?c wdt:P31/wdt:P279* wd:Q6256 . ?c wdt:P625 ?coord . ?c rdfs:label ?name . FILTER(lang(?name)="en")
+  { ?c wdt:P984 ?code } UNION { ?c wdt:P3441 ?code } UNION { ?c wdt:P298 ?code }
+}"""
+
+
+def country_codes():
+    """Map 3-letter flag-template codes (IOC, FIFA, ISO alpha-3) to (name, lat, lon) in one SPARQL query."""
+    try:
+        d = get_json(SPARQL + urllib.parse.quote(CODE_QUERY))
+    except Exception:
+        return {}
+    out = {}
+    for b in d.get("results", {}).get("bindings", []):
+        m = re.match(r"Point\(([-0-9.]+) ([-0-9.]+)\)", b["coord"]["value"])
+        if m:
+            out.setdefault(b["code"]["value"].upper(), (b["name"]["value"], float(m.group(2)), float(m.group(1))))
+    return out
+
+
 def regions_for(lat, lon, continent):
     regs = [r for r, b in REGION_BOXES.items() if lat is not None and b[0] <= lon <= b[2] and b[1] <= lat <= b[3]]
     return regs or list(CONTINENT_REGIONS.get(continent, []))
@@ -174,6 +202,7 @@ def build():
             for c in claims_value(hit[1], "P17"):
                 countries.add(c["id"])
     cents = wikidata_ids(sorted(countries))
+    codes = country_codes()
     outlets, seen = [], set()
     for r in rows:
         qid, ent = r.pop("_wd") or (None, {})
@@ -186,7 +215,13 @@ def build():
             if co:
                 lat, lon = co[0].get("latitude"), co[0].get("longitude")
         if not country:
-            country = strip_wiki(re.sub(r"\{\{(?:flag(?:country|icon)?\|)?([^}|]+)[^}]*\}\}", r"\1", r["country_cell"]))
+            cell = re.search(r"\{\{\s*(?:flag(?:country|icon)?\s*\|\s*)?([^}|]+)", r["country_cell"])
+            raw = cell.group(1).strip() if cell else strip_wiki(r["country_cell"])
+            hit = codes.get(raw.upper()) if len(raw) == 3 else None
+            if hit:
+                country, lat, lon = hit
+            else:
+                country = raw
         key = (r["name"].lower(), r["category"])
         if key in seen:
             continue
