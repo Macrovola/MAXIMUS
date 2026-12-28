@@ -37,3 +37,15 @@ Run the workflow on demand from the Actions tab with **Run workflow**.
 GDACS disaster alerts were also added to the hazard feeds in `data/feeds.json`.
 
 To add or remove an outlet or stream, edit `backend/media_sources.json`. Region ids must match the site's regions.
+
+## Live tracks and hotspots (added)
+`backend/fetch_tracks.py` runs every 15 minutes in the same job and writes:
+
+| File | Content | Source |
+|---|---|---|
+| `data/flights.json` | Military aircraft (merged), all airborne ADS-B traffic (compact rows), emergency squawks 7500/7600/7700 | adsb.lol and adsb.fi `/v2/mil` (open data), OpenSky Network `/states/all` (anonymous, non-commercial) |
+| `data/vessels.json` | AIS positions from the last 2 h, with name and ship category, military/law-enforcement first | Fintraffic Digitraffic (Baltic Sea only) |
+| `data/airspace.json` | U.S. temporary flight restrictions with centroids | FAA TFR list and detail XML |
+| `data/hotspots.json` | News-concentration hotspots with co-located sensor data and an ICD 203 confidence label; high-profile alerts (emergency squawks, GDACS orange/red, M6+ quakes, security TFRs) | Derived |
+
+Aircraft enrolled in the FAA LADD privacy program are not fetched. Worldwide AIS needs a keyed source (for example a free aisstream.io key stored as a repository secret); it is not included.

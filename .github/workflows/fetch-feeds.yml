@@ -1,12 +1,13 @@
 name: Fetch GEOINT feeds
 
-# Hourly: hazard feeds (USGS, NASA EONET, NWS, GDACS, NASA FIRMS) and live media
+# Every 15 minutes: live tracks (aircraft, AIS vessels, FAA TFRs) with correlated hotspots,
+# hazard feeds (USGS, NASA EONET, NWS, GDACS, NASA FIRMS) and live media
 # (GDELT geolocated news, RSS news wires, live-stream checks, daily NASA GIBS imagery).
 # Everything is published as one force-pushed commit on the `feeds-data` branch,
 # so hourly updates never grow the repository's history.
 on:
   schedule:
-    - cron: "17 * * * *"
+    - cron: "2,17,32,47 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -43,6 +44,9 @@ jobs:
 
       - name: Fetch live media
         run: python backend/fetch_media.py out
+
+      - name: Fetch live tracks and correlate hotspots
+        run: python backend/fetch_tracks.py out
 
       - name: Build manifest
         run: python backend/build_manifest.py out
