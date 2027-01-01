@@ -1,7 +1,8 @@
 name: Fetch GEOINT feeds
 
 # Hourly: hazard feeds (USGS, NASA EONET, NWS, GDACS, NASA FIRMS) and live media
-# (GDELT geolocated news, RSS news wires, live-stream checks, daily NASA GIBS imagery).
+# (GDELT geolocated news, RSS news wires, live-stream checks, daily NASA GIBS imagery)
+# and mapping layers (shaded relief, night lights, lidar coverage, OSM infrastructure).
 # Everything is published as one force-pushed commit on the `feeds-data` branch,
 # so hourly updates never grow the repository's history.
 on:
@@ -19,7 +20,7 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -43,6 +44,9 @@ jobs:
 
       - name: Fetch live media
         run: python backend/fetch_media.py out
+
+      - name: Fetch mapping layers (relief, night lights, lidar footprints, OSM infrastructure)
+        run: python backend/fetch_mapping.py out
 
       - name: Build manifest
         run: python backend/build_manifest.py out
