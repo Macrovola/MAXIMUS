@@ -37,3 +37,15 @@ Run the workflow on demand from the Actions tab with **Run workflow**.
 GDACS disaster alerts were also added to the hazard feeds in `data/feeds.json`.
 
 To add or remove an outlet or stream, edit `backend/media_sources.json`. Region ids must match the site's regions.
+
+## Mapping layers (added)
+`backend/fetch_mapping.py` runs in the same hourly job. Each section refreshes only when older than its `refresh_days` in `backend/mapping_sources.json`, and keeps its previous output if a source fails.
+
+| File | Content | Source | Refresh |
+|---|---|---|---|
+| `data/relief.json` + `media/relief/*.jpg` | Color shaded-relief image per region | NASA GIBS, ASTER GDEM v3 | 30 days |
+| `data/night.json` + `media/night/*.jpg` | Night-lights image per region | NASA GIBS, VIIRS Black Marble composite | 30 days |
+| `data/lidar.json` | Footprints of public lidar point-cloud collections (GeoJSON, simplified to 60 vertices and 12 parts each), with dataset links | OpenTopography catalog, incl. federated USGS 3DEP and NOAA | weekly |
+| `data/infra.json` | IATA airports, military airfields, naval bases, seaports, nuclear and 1 GW+ power plants | OpenStreetMap via Overpass API (© OpenStreetMap contributors, ODbL) | weekly |
+
+Limits: the relief and night images are basemaps at region scale; lidar's 1 m detail is not rendered, only where it exists. The night-lights composite shows typical lights, not the previous night, so it cannot show outages; daily VIIRS Day/Night Band layers can be listed in `night.daily_layers`, but their swaths leave large gaps. OpenStreetMap coverage of military and energy sites is uneven.

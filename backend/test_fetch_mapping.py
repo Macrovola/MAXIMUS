@@ -102,8 +102,10 @@ class Rasters(unittest.TestCase):
         def fetch(u):
             urls.append(u)
             return PNG if "nationalmap" in u else JPEG
+        cfg = json.loads(json.dumps(CFG))
+        cfg["relief"]["us3dep"] = {"id": "conus", "name": "CONUS", "box": [-125, 24, -66, 50], "width": 400, "rendering": "Hillshade Gray"}
         with tempfile.TemporaryDirectory() as d:
-            out, new = fmap.fetch_relief(CFG, REGIONS, None, d, fetch=fetch)
+            out, new = fmap.fetch_relief(cfg, REGIONS, None, d, fetch=fetch)
             self.assertTrue(new)
             self.assertEqual(set(out["regions"]), {"global", "mideast", "conus"})
             self.assertTrue(out["regions"]["conus"]["overlay"])
@@ -111,7 +113,7 @@ class Rasters(unittest.TestCase):
             self.assertNotIn("TIME=", urls[0])
             self.assertIn("Hillshade%20Gray", [u for u in urls if "nationalmap" in u][0])
             # fresh: no refetch
-            out2, new2 = fmap.fetch_relief(CFG, REGIONS, out, d, fetch=lambda u: self.fail("refetch"))
+            out2, new2 = fmap.fetch_relief(cfg, REGIONS, out, d, fetch=lambda u: self.fail("refetch"))
             self.assertFalse(new2)
 
     def test_night_falls_back_to_static(self):

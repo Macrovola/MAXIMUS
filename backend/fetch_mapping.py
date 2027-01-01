@@ -2,11 +2,11 @@
 """Fetch mapping layers for the Geospatial Intelligence Tracker.
 
 Writes, under an output root (default "."):
-  data/relief.json   index of shaded-relief images: NASA GIBS ASTER GDEM per region,
-                     plus a USGS 3DEP (lidar-derived where collected) hillshade of the contiguous U.S.
-  media/relief/<region>.jpg, media/relief/conus.png
-  data/night.json    index of night-lights images per region (NASA VIIRS Day/Night Band,
-                     previous UTC night, falling back to the Black Marble composite)
+  data/relief.json   index of color shaded-relief images (NASA GIBS, ASTER GDEM) per region;
+                     optionally a USGS 3DEP hillshade overlay (see mapping_sources.json)
+  media/relief/<region>.jpg
+  data/night.json    index of night-lights images per region (NASA VIIRS Black Marble composite;
+                     daily Day/Night Band layers can be listed first in mapping_sources.json)
   media/night/<region>.jpg
   data/lidar.json    public lidar coverage footprints (OpenTopography catalog, with
                      federated USGS 3DEP and NOAA collections), GeoJSON
