@@ -1,0 +1,45 @@
+relief   updated
+night    updated
+lidar    updated
+infra    updated
+OT bytes 17840162 datasets 4050
+{"Dataset": {"name": "G-LiHT Yucatan West 2013: Reprocessed Ground Points, DEMs and Visualizations", "identifier": {"@type": "PropertyValue", "propertyID": "opentopoID", "value": "OTLAS.112026.32615.1"}, "alternateName": "MX13W_Britton", "url": "https://doi.org/10.5069/G9Z899N1", "fileFormat": "Point Cloud Data", "dateCreated": "2026-11-04", "description": "<p>This dataset provides a new bare-earth reprocessing of 222 airborne lidar transects over  Chiapas and Campeche, Mexico and the adjacent Yucatan Peninsula. NASA Goddard's Lidar, Hyperspectral and Thermal (G-LiHT) airborne imager acquired the transects in April-May 2013 for the AMIGA-Carb campaign. They were flown at about 335 m above ground with a Riegl VQ-480 scanning lidar (1550 nm, 300 kHz).</p>    <p>NASA's original ground classification misclassified many returns beneath dense tropical forest canopy. For this dataset, every NASA classification was discarded and ground was classified again from scratch. The new classification used TerraScan's adaptive TIN ground routine with NCALM-derived parameters (Fernandez-Diaz; Estrada-Belli et al. 2025): maximum building size 70 m, terrain angle 88\u00b0, iteration angle 9\u00b0 and iteration distance 3.0 m. Returns within \u00b10.20 m of that surface were kept as near-ground (class 8).</p>    <p>NASA's ground-filtered DTMs for these transects were published at 1 m per pixel, although the ground returns are dense enough to support finer grids. This dataset therefore rasterizes 
+{"Dataset": {"name": "G-LiHT Yucatan East 2013: Reprocessed Ground Points, DEMs and Visualizations", "identifier": {"@type": "PropertyValue", "propertyID": "opentopoID", "value": "OTLAS.112026.32616.1"}, "alternateName": "MX13E_Britton", "url": "https://doi.org/10.5069/G9TH8JX9", "fileFormat": "Point Cloud Data", "dateCreated": "2026-11-04", "description": "<p>This dataset provides a new bare-earth reprocessing of 234 airborne lidar transects over the Yucatan Peninsula Mexico. NASA Goddard's Lidar, Hyperspectral and Thermal (G-LiHT) airborne imager acquired the transects in April - May 2013 for the AMIGA-Carb campaign. They were flown at about 335 m above ground with a Riegl VQ-480 scanning lidar (1550 nm, 300 kHz).</p>    <p>NASA's original ground classification misclassified many returns beneath dense tropical forest canopy. For this dataset, every NASA classification was discarded and ground was classified again from scratch. The new classification used TerraScan's adaptive TIN ground routine with NCALM-derived parameters (Fernandez-Diaz; Estrada-Belli et al. 2025): maximum building size 70 m, terrain angle 88\u00b0, iteration angle 9\u00b0 and iteration distance 3.0 m. Returns within \u00b10.20 m of that surface were kept as near-ground (class 8).</p>    <p>NASA's ground-filtered DTMs for these transects were published at 1 m per pixel, although the ground returns are dense enough to support finer grids. This dataset therefore rasterizes the reprocessed ground surfaces at
+{"Dataset": {"name": "2020 USACE USGS Topobathy Lidar: Cape May & Atlantic City, NJ", "identifier": {"@type": "PropertyValue", "propertyID": "NOAAID", "value": "9482"}, "fileFormat": "Point Cloud Data", "citation": "N/A - Citation Guidance: https://opentopography.org/citations", "temporalCoverage": "2020-07-02 / 2020-07-03", "spatialCoverage": {"@type": "Place", "geo": {"@type": "GeoShape", "geojson": {"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": {"type": "MultiPolygon", "coordinates": [[[[-74.863403321, 38.938293457], [-74.772094726, 39.00567627], [-74.791198731, 39.010925293], [-74.800476074, 39.029907226], [-74.793701172, 39.026916504], [-74.779602051, 39.039123535], [-74.79272461, 39.024108887], [-74.783508301, 39.013916016], [-74.701416016, 39.105285644], [-74.715881348, 39.118713379], [-74.696105957, 39.112670899], [-74.705688477, 39.120300293], [-74.702819825, 39.12890625], [-74.713684082, 39.133117675], [-74.716674804, 39.117675781], [-74.732299805, 39.108703613], [-74.740722656, 39.108093262], [-74.719177246, 39.119506836], [-74.714782714, 39.132873535], [-74.75390625, 39.150085449], [-74.854797363, 39.04107666], [-74.816711425, 39.015319824], [-74.811889648, 39.027526856], [-74.814575196, 39.013671875], [-74.790710449, 39.002929688], [-74.86932373, 38.946105957], [-74.863403321, 38.938293457]]], [[[-74.965393067, 38.967102051], [-74.959594726, 38.967712402], [-74.942810058, 39.023681641], [-74.898193359, 39.078125], [-74.88671875, 39.103
+{"Dataset": {"name": "2020 DC OCTO Lidar: Washington, DC", "identifier": {"@type": "PropertyValue", "propertyID": "NOAAID", "value": "9492"}, "fileFormat": "Point Cloud Data", "citation": "N/A - Citation Guidance: https://opentopography.org/citations", "temporalCoverage": "2020-06-26 / 2020-06-30", "spatialCoverage": {"@type": "Place", "geo": {"@type": "GeoShape", "geojson": {"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-77.038696289, 38.78527832], [-77.002197266, 38.806884765], [-76.983703613, 38.828674317], [-76.974487304, 38.828674317], [-76.96520996, 38.843078613], [-76.955993653, 38.843078613], [-76.955993653, 38.850280761], [-76.928527832, 38.864685058], [-76.90991211, 38.886291504], [-76.900817871, 38.886291504], [-76.900695801, 38.893920898], [-76.90991211, 38.893676758], [-76.928283691, 38.915527344], [-76.946777344, 38.922485352], [-76.96520996, 38.944274902], [-76.974487304, 38.944274902], [-77.002197266, 38.973083496], [-77.03918457, 38.994689941], [-77.03918457, 39.00189209], [-77.048583985, 39.00189209], [-77.048583985, 38.994506836], [-77.094787598, 38.965881347], [-77.113403321, 38.943908691], [-77.122314453, 38.944274902], [-77.122375488, 38.922485352], [-77.113098144, 38.922302246], [-77.113098144, 38.908081055], [-77.103881836, 38.907897949], [-77.10357666, 38.900695801], [-77.07611084, 38.900878906], [-77.07611084, 38.893676758], [-77.066894531, 38.893310547], [-77.066894531, 38.879272461],
+probe/data:
+total 6864
+drwxr-xr-x 2 runner runner    4096 Jan  1 18:22 .
+drwxr-xr-x 4 runner runner    4096 Jan  1 18:21 ..
+-rw-r--r-- 1 runner runner 2303458 Jan  1 18:22 infra.json
+-rw-r--r-- 1 runner runner 4706267 Jan  1 18:21 lidar.json
+-rw-r--r-- 1 runner runner    1511 Jan  1 18:21 night.json
+-rw-r--r-- 1 runner runner    2249 Jan  1 18:21 relief.json
+
+probe/media/night/:
+total 620
+drwxr-xr-x 2 runner runner   4096 Jan  1 18:21 .
+drwxr-xr-x 4 runner runner   4096 Jan  1 18:21 ..
+-rw-r--r-- 1 runner runner  72129 Jan  1 18:21 africa.jpg
+-rw-r--r-- 1 runner runner  18403 Jan  1 18:21 arctic.jpg
+-rw-r--r-- 1 runner runner  90542 Jan  1 18:21 eeurope.jpg
+-rw-r--r-- 1 runner runner  73525 Jan  1 18:21 global.jpg
+-rw-r--r-- 1 runner runner  92710 Jan  1 18:21 indopac.jpg
+-rw-r--r-- 1 runner runner 133627 Jan  1 18:21 mideast.jpg
+-rw-r--r-- 1 runner runner  73470 Jan  1 18:21 namerica.jpg
+-rw-r--r-- 1 runner runner  59802 Jan  1 18:21 samerica.jpg
+
+probe/media/relief/:
+total 1012
+drwxr-xr-x 2 runner runner   4096 Jan  1 18:21 .
+drwxr-xr-x 4 runner runner   4096 Jan  1 18:21 ..
+-rw-r--r-- 1 runner runner  71757 Jan  1 18:21 africa.jpg
+-rw-r--r-- 1 runner runner  20979 Jan  1 18:21 arctic.jpg
+-rw-r--r-- 1 runner runner 446717 Jan  1 18:21 conus.png
+-rw-r--r-- 1 runner runner  67361 Jan  1 18:21 eeurope.jpg
+-rw-r--r-- 1 runner runner  82446 Jan  1 18:21 global.jpg
+-rw-r--r-- 1 runner runner  96375 Jan  1 18:21 indopac.jpg
+-rw-r--r-- 1 runner runner 103286 Jan  1 18:21 mideast.jpg
+-rw-r--r-- 1 runner runner  64471 Jan  1 18:21 namerica.jpg
+-rw-r--r-- 1 runner runner  51022 Jan  1 18:21 samerica.jpg
+8.4M	probe
