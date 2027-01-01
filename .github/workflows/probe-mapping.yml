@@ -39,7 +39,7 @@ jobs:
           except Exception as e:
               print("OT raw probe failed", type(e).__name__, e)
           PY
-          ls -la probe/media/*/ >> probe/status.txt 2>&1 || true
+          ls -la probe/data probe/media/*/ >> probe/status.txt 2>&1 || true
           du -sh probe >> probe/status.txt
       - name: Push probe output
         run: |

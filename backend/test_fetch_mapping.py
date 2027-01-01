@@ -27,10 +27,18 @@ class Lidar(unittest.TestCase):
                          "spatialCoverage": [{"geo": {"box": "40 -105 41 -104"}}], "temporalCoverage": "2018"}},
             {"Dataset": {"name": "NOAA coastal", "spatialCoverage": {"geo": {"type": "Polygon",
                          "coordinates": [[[-80, 25], [-79, 25], [-79, 26], [-80, 26], [-80, 25]]]}}}},
+            {"Dataset": {"name": "2020 DC OCTO Lidar: Washington, DC", "identifier": {"propertyID": "NOAAID", "value": "9492"},
+                         "spatialCoverage": {"@type": "Place", "geo": {"@type": "GeoShape", "geojson": {"type": "FeatureCollection",
+                         "features": [{"type": "Feature", "geometry": {"type": "MultiPolygon", "coordinates": [
+                             [[[-77.1, 38.8], [-77.0, 38.8], [-77.0, 38.9], [-77.1, 38.8]]],
+                             [[[-76.9, 38.8], [-76.8, 38.8], [-76.8, 38.9], [-76.85, 38.95], [-76.9, 38.8]]]]}}]}}}}},
             {"Dataset": {"name": "no geometry"}},
         ]}
         f = fmap.parse_ot_catalog(doc)
-        self.assertEqual(len(f), 3)
+        self.assertEqual(len(f), 4)
+        dc = f[3]["geometry"]
+        self.assertEqual(dc["type"], "MultiPolygon")
+        self.assertEqual(len(dc["coordinates"][0][0]), 5)  # largest part first
         a = f[0]
         self.assertEqual(a["geometry"]["coordinates"][0][0], [-122.0, 37.0])
         self.assertEqual(a["properties"]["years"], "2019–2020")
@@ -107,15 +115,21 @@ class Rasters(unittest.TestCase):
             self.assertFalse(new2)
 
     def test_night_falls_back_to_static(self):
+        cfg = json.loads(json.dumps(CFG))
+        cfg["night"]["daily_layers"] = ["VIIRS_NOAA20_DayNightBand_At_Sensor_Radiance"]
+
         def fetch(u):
             if "TIME=" in u:
                 return b"\xff\xd8tiny"
             return JPEG
         with tempfile.TemporaryDirectory() as d:
-            out, new = fmap.fetch_night(CFG, REGIONS, None, d, fetch=fetch, today=date(2027, 1, 2))
+            out, new = fmap.fetch_night(cfg, REGIONS, None, d, fetch=fetch, today=date(2027, 1, 2))
             self.assertEqual(out["date"], "2027-01-01")
             self.assertEqual(out["regions"]["global"]["layer"], "VIIRS_Black_Marble")
             self.assertIsNone(out["regions"]["global"]["date"])
+            # composite-only config: fresh output is not refetched the next day
+            out2, new2 = fmap.fetch_night(CFG, REGIONS, out, d, fetch=lambda u: self.fail("refetch"), today=date(2027, 1, 3))
+            self.assertFalse(new2)
 
 
 if __name__ == "__main__":

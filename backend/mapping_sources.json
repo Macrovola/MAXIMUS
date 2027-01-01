@@ -2,35 +2,75 @@
   "_comment": "Mapping layers for the Geospatial Intelligence Tracker. Region boxes match media_sources.json imagery regions. Refresh is in days; a section is skipped until its data is older than that.",
   "relief": {
     "refresh_days": 30,
-    "gibs_layers": ["ASTER_GDEM_Greyscale_Shaded_Relief", "ASTER_GDEM_Color_Shaded_Relief"],
+    "gibs_layers": [
+      "ASTER_GDEM_Color_Shaded_Relief",
+      "ASTER_GDEM_Greyscale_Shaded_Relief"
+    ],
     "us3dep": {
       "id": "conus",
       "name": "Contiguous U.S. (USGS 3DEP, lidar-derived)",
-      "box": [-125, 24, -66, 50],
+      "box": [
+        -125,
+        24,
+        -66,
+        50
+      ],
       "width": 1600,
       "rendering": "Hillshade Gray"
     }
   },
   "night": {
-    "refresh_days": 1,
-    "daily_layers": ["VIIRS_NOAA20_DayNightBand_At_Sensor_Radiance", "VIIRS_SNPP_DayNightBand_At_Sensor_Radiance"],
-    "static_layers": ["VIIRS_Black_Marble", "VIIRS_CityLights_2012"]
+    "refresh_days": 30,
+    "_comment": "Daily VIIRS Day/Night Band swaths leave large no-data gaps and moonlit cloud; the Black Marble composite is the basemap. Add daily layer ids to daily_layers to try them first.",
+    "daily_layers": [],
+    "static_layers": [
+      "VIIRS_Black_Marble",
+      "VIIRS_CityLights_2012"
+    ]
   },
   "lidar": {
     "refresh_days": 7,
     "max_vertices": 60,
-    "max_features": 6000
+    "max_features": 6000,
+    "max_parts": 12
   },
   "infra": {
     "refresh_days": 7,
-    "endpoints": ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"],
+    "endpoints": [
+      "https://overpass-api.de/api/interpreter",
+      "https://overpass.kumi.systems/api/interpreter"
+    ],
     "categories": [
-      {"id": "airport", "name": "Airports (IATA)", "query": "nwr[\"aeroway\"=\"aerodrome\"][\"iata\"]"},
-      {"id": "military_air", "name": "Military airfields", "query": "nwr[\"military\"=\"airfield\"]"},
-      {"id": "naval", "name": "Naval bases", "query": "nwr[\"military\"=\"naval_base\"]"},
-      {"id": "port", "name": "Seaports", "query": "nwr[\"industrial\"=\"port\"][\"name\"]"},
-      {"id": "nuclear", "name": "Nuclear power plants", "query": "nwr[\"power\"=\"plant\"][\"plant:source\"=\"nuclear\"]"},
-      {"id": "power_large", "name": "Power plants 1 GW+", "query": "nwr[\"power\"=\"plant\"][\"plant:output:electricity\"~\"^([0-9]{4,}(\\\\.[0-9]+)? ?MW|[0-9.]+ ?GW)$\"]"}
+      {
+        "id": "airport",
+        "name": "Airports (IATA)",
+        "query": "nwr[\"aeroway\"=\"aerodrome\"][\"iata\"]"
+      },
+      {
+        "id": "military_air",
+        "name": "Military airfields",
+        "query": "nwr[\"military\"=\"airfield\"]"
+      },
+      {
+        "id": "naval",
+        "name": "Naval bases",
+        "query": "nwr[\"military\"=\"naval_base\"]"
+      },
+      {
+        "id": "port",
+        "name": "Seaports",
+        "query": "nwr[\"industrial\"=\"port\"][\"name\"]"
+      },
+      {
+        "id": "nuclear",
+        "name": "Nuclear power plants",
+        "query": "nwr[\"power\"=\"plant\"][\"plant:source\"=\"nuclear\"]"
+      },
+      {
+        "id": "power_large",
+        "name": "Power plants 1 GW+",
+        "query": "nwr[\"power\"=\"plant\"][\"plant:output:electricity\"~\"^([0-9]{4,}(\\\\.[0-9]+)? ?MW|[0-9.]+ ?GW)$\"]"
+      }
     ]
   }
 }

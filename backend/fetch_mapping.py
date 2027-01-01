@@ -123,6 +123,8 @@ def fetch_relief(cfg, regions, previous, out_root, fetch=http_get):
 def fetch_night(cfg, regions, previous, out_root, fetch=http_get, today=None):
     nc = cfg["night"]
     date = ((today or now_utc().date()) - timedelta(days=1)).isoformat()
+    if not nc["daily_layers"] and is_fresh(previous, nc["refresh_days"]) and files_exist(out_root, previous):
+        return previous, False  # composite only: refresh on the long cycle
     if previous and previous.get("date") == date and not previous.get("error") and files_exist(out_root, previous):
         return previous, False
     out, errors = {}, []
@@ -152,7 +154,8 @@ def fetch_night(cfg, regions, previous, out_root, fetch=http_get, today=None):
             return dict(previous, error="; ".join(errors)[:300]), False
         raise RuntimeError("; ".join(errors)[:300])
     return {"generated": now_utc().isoformat(timespec="seconds"), "date": date,
-            "source": "NASA GIBS, VIIRS Day/Night Band (NOAA-20 / Suomi NPP); Black Marble composite as fallback",
+            "source": ("NASA GIBS, VIIRS Day/Night Band (previous night), Black Marble composite as fallback"
+                       if nc["daily_layers"] else "NASA GIBS, VIIRS Black Marble night-lights composite"),
             "regions": out, "error": "; ".join(errors)[:300] or None}, True
 
 
@@ -182,15 +185,40 @@ def decimate(ring, max_v):
     return out + [ring[0]]
 
 
-def ot_geometry(geo, max_v):
+def _geojson_polys(g):
+    """Outer rings of every polygon in a GeoJSON geometry, Feature or FeatureCollection."""
+    if not isinstance(g, dict):
+        return []
+    t = g.get("type")
+    if t == "FeatureCollection":
+        return [r for f in g.get("features") or [] for r in _geojson_polys(f)]
+    if t == "Feature":
+        return _geojson_polys(g.get("geometry"))
+    if t == "GeometryCollection":
+        return [r for x in g.get("geometries") or [] for r in _geojson_polys(x)]
+    c = g.get("coordinates") or []
+    if t == "Polygon":
+        return [c[0]] if c and c[0] else []
+    if t == "MultiPolygon":
+        return [p[0] for p in c if p and p[0]]
+    return []
+
+
+def ot_geometry(geo, max_v, max_parts=12):
     """GeoJSON Polygon/MultiPolygon from an OpenTopography spatialCoverage.geo value."""
     if isinstance(geo, list):
         geo = geo[0] if geo else None
     if not isinstance(geo, dict):
         return None
-    if geo.get("type") in ("Polygon", "MultiPolygon") and geo.get("coordinates"):
-        polys = geo["coordinates"] if geo["type"] == "MultiPolygon" else [geo["coordinates"]]
-        rings = [[(round(x, 3), round(y, 3)) for x, y, *_ in decimate(p[0], max_v)] for p in polys if p and p[0]]
+    gj = geo.get("geojson") or (geo if geo.get("type") in ("Polygon", "MultiPolygon", "Feature", "FeatureCollection") else None)
+    if isinstance(gj, str):
+        try:
+            gj = json.loads(gj)
+        except ValueError:
+            gj = None
+    if gj:
+        parts = sorted(_geojson_polys(gj), key=len, reverse=True)[:max_parts]  # keep the largest parts
+        rings = [[(round(p[0], 3), round(p[1], 3)) for p in decimate(r, max_v)] for r in parts]
     elif geo.get("polygon"):
         raw = geo["polygon"]
         parts = raw if isinstance(raw, list) else [raw]
@@ -215,7 +243,7 @@ def _first(v):
     return v[0] if isinstance(v, list) and v else v
 
 
-def parse_ot_catalog(doc, max_v=60, max_features=6000):
+def parse_ot_catalog(doc, max_v=60, max_features=6000, max_parts=12):
     items = doc.get("Datasets") or doc.get("datasets") or []
     feats = []
     for it in items:
@@ -223,7 +251,7 @@ def parse_ot_catalog(doc, max_v=60, max_features=6000):
         if not isinstance(d, dict):
             continue
         sc = _first(d.get("spatialCoverage")) or {}
-        geom = ot_geometry(sc.get("geo") if isinstance(sc, dict) else None, max_v)
+        geom = ot_geometry(sc.get("geo") if isinstance(sc, dict) else None, max_v, max_parts)
         if not geom:
             continue
         ident = _first(d.get("identifier"))
@@ -250,7 +278,7 @@ def fetch_lidar(cfg, previous, fetch=http_get):
     if is_fresh(previous, lc["refresh_days"]):
         return previous, False
     try:
-        feats = parse_ot_catalog(json.loads(fetch(OT_CATALOG)), lc["max_vertices"], lc["max_features"])
+        feats = parse_ot_catalog(json.loads(fetch(OT_CATALOG)), lc["max_vertices"], lc["max_features"], lc.get("max_parts", 12))
         if not feats:
             raise RuntimeError("catalog returned no footprints")
     except Exception as exc:
