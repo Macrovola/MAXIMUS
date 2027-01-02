@@ -1,0 +1,81 @@
+{
+ "files": {
+  "data/airspace.json": {
+   "bytes": 13576,
+   "sha256": "4c9f8453fc5f172d3a57081e737333e640fde8fde0d9a9e2eddb66528c03964a"
+  },
+  "data/channels.json": {
+   "bytes": 175238,
+   "sha256": "32c90012cc58743bca6b0f46ee99265c7e7844965239c67a5e7072b16ac00547"
+  },
+  "data/feeds.json": {
+   "bytes": 722614,
+   "sha256": "e1a543fca1a2a37065e2fb4cd45f5e38d9d20de72dfac63f7a50b0e1a8361bf4"
+  },
+  "data/flights.json": {
+   "bytes": 525708,
+   "sha256": "abd8a079b291ca26f55782f9f81e900d0a81c5b861ce15261d1b27d409b12bfe"
+  },
+  "data/health.json": {
+   "bytes": 1052,
+   "sha256": "19b92b8ac389bfce76ee918df6e0728cd2e0b65f6bc6fc7f1ee8fe9f391e43f8"
+  },
+  "data/hotspots.json": {
+   "bytes": 43700,
+   "sha256": "4404ab8efda0d04344c1b3205179390d7b9dfc180a61bed18ce922b0aaf72ec2"
+  },
+  "data/imagery.json": {
+   "bytes": 1487,
+   "sha256": "8c28ced099d443c6a9fc10050b6642faebbd0ebc2dc42a4d37bf102b440c3cfc"
+  },
+  "data/news.json": {
+   "bytes": 1325301,
+   "sha256": "1f2e8b7f52243a15ba27cf9f9fdc69e6ee965c9c5b89928b0bb0d7eebc62d00c"
+  },
+  "data/streams.json": {
+   "bytes": 2885,
+   "sha256": "70a196967a6c8973909f9d226a1772827b3b35d4fccf003a7080347eecc4273a"
+  },
+  "data/vessels.json": {
+   "bytes": 105017,
+   "sha256": "40dd99b7018478fe21f5f3a242f762af33a362e5b37e723cee20f41b932239f4"
+  },
+  "data/wires.json": {
+   "bytes": 79077,
+   "sha256": "96cd549b34ffd05d5e80991d6ce26d5701bb01dbf381313dc3e2489900a6c82e"
+  },
+  "media/imagery/africa.jpg": {
+   "bytes": 338645,
+   "sha256": "cce932bdbc78b93a7905ca926c13812f45aef1f8980c5bf4d7b7afafde859058"
+  },
+  "media/imagery/arctic.jpg": {
+   "bytes": 10057,
+   "sha256": "cf25fba043d5909ceb98f8d3e2de51a30efd46aca13be25b5842154fe900a342"
+  },
+  "media/imagery/eeurope.jpg": {
+   "bytes": 124893,
+   "sha256": "b6044d9bea7e298fcd40e6b3cb7e7a08178c12ddfefce4b8b527d2bb35714e70"
+  },
+  "media/imagery/global.jpg": {
+   "bytes": 304403,
+   "sha256": "a74f781a433631f169d0dad8b14e946f04271ab82f2bbda2a37bfc0ff197b34f"
+  },
+  "media/imagery/indopac.jpg": {
+   "bytes": 412685,
+   "sha256": "c5bc416beb9db0fdc4d875533aeadcef78df9cebc1428c9a34c8d1bf828028e7"
+  },
+  "media/imagery/mideast.jpg": {
+   "bytes": 238246,
+   "sha256": "eed071715b27e1d5b6515a949aed0e179cf46f0c52a9b0e69bb9239296f882c5"
+  },
+  "media/imagery/namerica.jpg": {
+   "bytes": 194871,
+   "sha256": "8c7e7cc7cf455b66f8efb508676a8e3670cc099e5a4175d617cc09033aed2665"
+  },
+  "media/imagery/samerica.jpg": {
+   "bytes": 408839,
+   "sha256": "df0262f20ac14cbbedcdd8aaafead02cf3be8ceaff385b5edf351b74714aac71"
+  }
+ },
+ "generated": "2027-01-02T20:02:56+00:00"
+}

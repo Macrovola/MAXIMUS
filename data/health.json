@@ -1,0 +1,62 @@
+{
+ "generated": "2026-12-28T02:00:01+00:00",
+ "run_id": "52206095928",
+ "guarded": [],
+ "files": {
+  "data/feeds.json": {
+   "count": 3098,
+   "previous": 3094,
+   "action": "ok",
+   "reason": null
+  },
+  "data/news.json": {
+   "count": 1077,
+   "previous": 1006,
+   "action": "ok",
+   "reason": null
+  },
+  "data/wires.json": {
+   "count": 265,
+   "previous": 265,
+   "action": "ok",
+   "reason": null
+  },
+  "data/flights.json": {
+   "count": 6777,
+   "previous": 7007,
+   "action": "ok",
+   "reason": null
+  },
+  "data/vessels.json": {
+   "count": 571,
+   "previous": 568,
+   "action": "ok",
+   "reason": null
+  },
+  "data/airspace.json": {
+   "count": 40,
+   "previous": 40,
+   "action": "ok",
+   "reason": null
+  },
+  "data/hotspots.json": {
+   "count": 15,
+   "previous": 15,
+   "action": "ok",
+   "reason": null
+  },
+  "data/streams.json": {
+   "count": 15,
+   "previous": 15,
+   "action": "ok",
+   "reason": null
+  },
+  "data/channels.json": {
+   "count": 161,
+   "previous": null,
+   "action": "ok",
+   "reason": null
+  }
+ },
+ "status": "ok"
+}
